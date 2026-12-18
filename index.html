@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Curso Hubmy — 30 Integraciones</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #475569;
+      --border: #e2e8f0; --accent: #312e81; --accent-2: #f59e0b;
+      --ok-bg: #dcfce7; --ok-text: #166534; --soon-bg: #fef3c7; --soon-text: #92400e;
+      --code-bg: #0f172a; --code-text: #e2e8f0;
+    }
+    body.dark {
+      --bg: #0b1120; --card: #111827; --text: #f1f5f9; --muted: #94a3b8;
+      --border: #1f2937; --accent: #6366f1; --accent-2: #fbbf24;
+      --ok-bg: #064e3b; --ok-text: #6ee7b7; --soon-bg: #451a03; --soon-text: #fcd34d;
+      --code-bg: #020617; --code-text: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 16px 20px; position: sticky; top: 0; z-index: 10; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    h1 { margin: 0; font-size: 1.25rem; }
+    .sub { color: var(--muted); font-size: 0.85rem; }
+    .badge { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); }
+    .badge.ok { background: var(--ok-bg); color: var(--ok-text); border-color: transparent; }
+    .badge.soon { background: var(--soon-bg); color: var(--soon-text); border-color: transparent; }
+    main { padding: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 700; font-size: 0.9rem; cursor: pointer; text-decoration: none; }
+    .btn.primary { background: var(--accent); color: #fff; border-color: transparent; }
+    input, select { padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.9rem; }
+    pre { background: var(--code-bg); color: var(--code-text); padding: 12px; border-radius: 10px; overflow-x: auto; font-size: 0.82rem; margin: 8px 0 0; }
+    .progress-bar { height: 10px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.2s ease; }
+    .module-head { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .module-title { margin: 0; font-size: 1rem; }
+    .module-meta { color: var(--muted); font-size: 0.8rem; margin: 4px 0 10px; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 600; }
+    .callback-box { border-left: 4px solid var(--accent-2); background: var(--bg); padding: 12px; border-radius: 10px; margin-top: 12px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap row">
+      <div>
+        <div class="row" style="gap:8px;justify-content:flex-start;">
+          <h1>Curso Hubmy — 30 Integraciones</h1>
+          <span class="badge" id="app-id-badge">app_01MA4YN5F6RMP0KSWTM8DP215R</span>
+        </div>
+        <div class="sub">Guía práctica para publicar y operar apps en Hubmy (callback, validación server-side, catálogo y MCP).</div>
+      </div>
+      <div class="row" style="gap:8px;">
+        <select id="env-select" aria-label="Entorno API">
+          <option value="https://apidev.hubmy.app">Dev (apidev.hubmy.app)</option>
+          <option value="https://api.hubmy.app">Prod (api.hubmy.app)</option>
+        </select>
+        <button class="btn" id="btn-theme" type="button">Tema claro/oscuro</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="grid">
+      <div class="card">
+        <h2 style="margin:0 0 6px;font-size:1.05rem;">1. Login con Hubmy &amp; Callback</h2>
+        <p class="sub" style="margin:0 0 12px;">
+          Usa un único endpoint de callback para botón manual y autologin desde la Super App.
+        </p>
+        <div class="row" style="justify-content:flex-start;gap:8px;">
+          <a class="btn primary" id="btn-hubmy-login" href="#">Iniciar sesión con Hubmy</a>
+        </div>
+
+        <div class="callback-box" id="callback-panel">
+          <div style="font-weight:700;font-size:0.9rem;">Estado de Callback: <span id="cb-status">Sin token (esperando retorno)</span></div>
+          <div class="sub" id="cb-path">Ruta actual: —</div>
+          <div style="margin-top:8px;font-size:0.85rem;">
+            <strong>Token recibido:</strong> <code id="cb-token">ninguno</code>
+          </div>
+          <div class="row" style="justify-content:flex-start;margin-top:8px;gap:8px;">
+            <button class="btn" id="btn-copy-curl" type="button">Copiar curl de validación</button>
+          </div>
+          <pre id="curl-preview"></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 6px;font-size:1.05rem;">2. Progreso del alumno</h2>
+        <p class="sub" style="margin:0;">Guardado local en <code>localStorage</code>.</p>
+        <div style="margin-top:12px;font-weight:700;" id="progress-text">0 / 0 módulos completados (0%)</div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="row" style="margin-top:14px;justify-content:flex-start;gap:8px;">
+          <button class="btn" id="btn-reset-progress" type="button">Reiniciar progreso</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="filters">
+      <input type="search" id="search-input" placeholder="Buscar módulo, categoría o herramienta..." style="flex:1;min-width:220px;" />
+      <select id="category-filter" aria-label="Filtrar por categoría">
+        <option value="ALL">Todas las categorías</option>
+      </select>
+      <select id="status-filter" aria-label="Filtrar por estado">
+        <option value="ALL">Todos los estados</option>
+        <option value="ACTIVA">Activa</option>
+        <option value="PROXIMAMENTE">Próximamente</option>
+      </select>
+    </section>
+
+    <section class="grid" id="modules-grid"></section>
+  </main>
+
+  <script>
+    const APP_ID = "app_01MA4YN5F6RMP0KSWTM8DP215R";
+    const AUTHORIZE_URL = `https://hubmy.app/sdk/authorize?app_id=${encodeURIComponent(APP_ID)}`;
+    const STORAGE_KEY = `curso_hubmy_progress_${APP_ID}`;
+
+    const MODULES = [
+      { id: "auth-sso", cat: "Autenticación", title: "Login con Hubmy (SSO & Autologin)", status: "ACTIVA", desc: "Configura el callback GET/POST (5 a 43,200 min; base 1440) y valida SESSION_TOKEN en servidor." },
+      { id: "api-key", cat: "API Keys", title: "API Key de App para SDK", status: "ACTIVA", desc: "Genera, guarda y rota la clave de autenticación sin exponerla en el frontend público." },
+      { id: "webhooks", cat: "Webhooks", title: "Webhooks y Firma HMAC", status: "ACTIVA", desc: "Recibe eventos en tiempo real y verifica firmas para evitar suplantación." },
+      { id: "push", cat: "Notificaciones Push", title: "Notificaciones Push", status: "ACTIVA", desc: "Envía avisos a usuarios individuales, grupos o difusión general." },
+      { id: "push-groups", cat: "Notificaciones Push", title: "Grupos de Notificación", status: "ACTIVA", desc: "Segmenta audiencias y revisa conteo de miembros antes de emitir." },
+      { id: "emails-tpl", cat: "Emails", title: "Plantillas de Correo", status: "ACTIVA", desc: "Crea y aprueba plantillas reutilizables con variables como {{nombre}}." },
+      { id: "emails-send", cat: "Emails", title: "Envío Transaccional de Correos", status: "ACTIVA", desc: "Dispara comprobantes o avisos usando plantillas aprobadas." },
+      { id: "ai-actions", cat: "IA", title: "Acciones de IA en la App", status: "ACTIVA", desc: "Define acciones, parámetros y pruebas de simulación antes de activar en producción." },
+      { id: "contacts-nfc", cat: "Contactos y NFC", title: "Contactos y Tarjetas NFC", status: "ACTIVA", desc: "Conecta flujos de intercambio de contactos y lectura NFC en tu app." },
+      { id: "chat-conv", cat: "Chat y Llamadas", title: "Conversaciones 1:1 y Grupales", status: "ACTIVA", desc: "Abre canales de soporte o comunidad, incluyendo modo anónimo si aplica." },
+      { id: "chat-msg", cat: "Chat y Llamadas", title: "Mensajería Idempotente", status: "ACTIVA", desc: "Envía mensajes con client_msg_id para evitar duplicados por reintentos." },
+      { id: "chat-log", cat: "Chat y Llamadas", title: "Bitácora de Acuerdos y Citas", status: "ACTIVA", desc: "Registra pendientes, decisiones o seguimiento dentro del canal." },
+      { id: "calls", cat: "Chat y Llamadas", title: "Avisos por Llamada", status: "ACTIVA", desc: "Programa anuncios de voz automatizados para alertas críticas." },
+      { id: "voice", cat: "Voz", title: "Módulo de Voz", status: "PROXIMAMENTE", desc: "Referencia del curso: documenta el caso de uso sin simular envíos reales." },
+      { id: "payments", cat: "Pagos", title: "Pagos y Checkout Nativo", status: "PROXIMAMENTE", desc: "Referencia del curso: prepara el flujo de paquetes y conciliación." },
+      { id: "mcp-info", cat: "MCP", title: "MCP: Diagnóstico de App", status: "ACTIVA", desc: "Valida conexión desde clientes MCP consultando la información de la app." },
+      { id: "mcp-packages", cat: "MCP", title: "MCP: Catálogo y Paquetes", status: "ACTIVA", desc: "Lista, consulta y crea paquetes desde tu asistente con revisión." },
+      { id: "mcp-sales", cat: "MCP", title: "MCP: Ventas y Enlaces de Pago", status: "ACTIVA", desc: "Consulta ventas y genera enlaces de checkout para pruebas." },
+      { id: "mcp-gateway", cat: "MCP", title: "MCP: API Gateway y Uso", status: "ACTIVA", desc: "Revisa latencia, timeouts (1–60 s), métricas de 30 días y rotación de secretos." }
+    ];
+
+    function loadProgress() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+      catch { return {}; }
+    }
+    function saveProgress(p) { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); }
+    function detectTokenFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      return params.get("token") || params.get("session_token") || hashParams.get("token") || params.get("session_token") || "";
+    }
+
+    const state = { progress: loadProgress(), token: detectTokenFromUrl() };
+
+    function buildCurl() {
+      const base = document.getElementById("env-select").value;
+      const tokenExpr = state.token ? encodeURIComponent(state.token) : "SESSION_TOKEN";
+      return `curl -X GET "${base}/v1/sdk/auth/validate?token=${tokenExpr}" \\\n  -H "Accept: application/json"`;
+    }
+
+    function renderCallback() {
+      const path = window.location.pathname || "/";
+      const hasToken = Boolean(state.token);
+      document.getElementById("cb-path").textContent = `Ruta actual: ${path}`;
+      document.getElementById("cb-status").textContent = hasToken ? "Token recibido (validar en servidor)" : "Sin token (esperando retorno)";
+      document.getElementById("cb-token").textContent = hasToken ? state.token : "ninguno";
+      document.getElementById("curl-preview").textContent = buildCurl();
+    }
+
+    function renderProgress() {
+      const total = MODULES.length;
+      const done = MODULES.filter(m => Boolean(state.progress[m.id])).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById("progress-text").textContent = `${done} / ${total} módulos completados (${pct}%)`;
+      document.getElementById("progress-fill").style.width = `${pct}%`;
+    }
+
+    function populateCategories() {
+      const sel = document.getElementById("category-filter");
+      [...new Set(MODULES.map(m => m.cat))].forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c; opt.textContent = c;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderModules() {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const cat = document.getElementById("category-filter").value;
+      const status = document.getElementById("status-filter").value;
+      const grid = document.getElementById("modules-grid");
+
+      const filtered = MODULES.filter(m =>
+        (!q || m.title.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q) || m.cat.toLowerCase().includes(q)) &&
+        (cat === "ALL" || m.cat === cat) &&
+        (status === "ALL" || m.status === status)
+      );
+
+      grid.innerHTML = "";
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="card"><p class="sub" style="margin:0;">No hay módulos que coincidan con el filtro.</p></div>`;
+        return;
+      }
+
+      filtered.forEach(m => {
+        const card = document.createElement("article");
+        card.className = "card";
+        const badgeClass = m.status === "ACTIVA" ? "ok" : "soon";
+        const badgeLabel = m.status === "ACTIVA" ? "Activa" : "Próximamente";
+        const checked = Boolean(state.progress[m.id]);
+
+        card.innerHTML = `
+          <div class="module-head">
+            <h3 class="module-title">${m.title}</h3>
+            <span class="badge ${badgeClass}">${badgeLabel}</span>
+          </div>
+          <div class="module-meta">Categoría: ${m.cat}</div>
+          <p style="margin:0 0 12px;font-size:0.92rem;">${m.desc}</p>
+          <label class="check-row">
+            <input type="checkbox" ${checked ? "checked" : ""} />
+            <span>Marcar módulo como completado</span>
+          </label>
+        `;
+        card.querySelector("input[type='checkbox']").addEventListener("change", (e) => {
+          state.progress[m.id] = e.target.checked;
+          saveProgress(state.progress);
+          renderProgress();
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById("btn-hubmy-login").href = AUTHORIZE_URL;
+    document.getElementById("env-select").addEventListener("change", renderCallback);
+    document.getElementById("btn-copy-curl").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(buildCurl()); } catch {}
+    });
+    document.getElementById("btn-reset-progress").addEventListener("click", () => {
+      state.progress = {}; saveProgress(state.progress); renderProgress(); renderModules();
+    });
+    document.getElementById("btn-theme").addEventListener("click", () => document.body.classList.toggle("dark"));
+    ["search-input", "category-filter", "status-filter"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderModules);
+      document.getElementById(id).addEventListener("change", renderModules);
+    });
+
+    populateCategories();
+    renderCallback();
+    renderProgress();
+    renderModules();
+  </script>
+</body>
+</html>
